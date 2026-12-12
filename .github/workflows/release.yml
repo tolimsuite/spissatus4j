@@ -175,3 +175,60 @@ jobs:
         run: >
           ./gradlew publishAllPublicationsToGithubRepository
           --no-daemon --no-parallel --stacktrace
+
+      - name: Notify Feishu
+        if: steps.version.outputs.release == 'true'
+        shell: bash
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          : "${FEISHU_WEBHOOK_URL:?Missing FEISHU_WEBHOOK_URL secret}"
+          VERSION="${{ steps.version.outputs.version }}"
+          notes="$(awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" {found=1; next}
+            found && /^## \[/ {exit}
+            found {print}
+          ' CHANGELOG.zh.md \
+          | awk '
+            BEGIN { n = 0 }
+            /^[[:space:]]*$/ { if (buf != "") { out[++n] = buf; buf = "" } out[++n] = ""; next }
+            /^- / || /^#/ || /^\*\*/ { if (buf != "") out[++n] = buf; buf = $0; next }
+            { line = $0; sub(/^[[:space:]]+/, "", line); if (buf != "") buf = buf " " line; else buf = line }
+            END {
+              if (buf != "") out[++n] = buf
+              start = 1
+              while (start <= n && out[start] == "") start++
+              while (n >= start && out[n] == "") n--
+              for (i = start; i <= n; i++) print out[i]
+            }
+          ')"
+          if [ -z "$notes" ]; then
+            notes="本次发布暂无变更记录。"
+          fi
+          central="https://central.sonatype.com/artifact/cn.tolim.spissatus4j/spissatus4j-core/$VERSION"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION"
+          meta="$(printf '**Maven Central**：[cn.tolim.spissatus4j](%s)\n\n**Release**：[%s](%s)' "$central" "$url" "$url")"
+          payload="$(jq -n \
+            --arg title "spissatus4j v$VERSION 已发布" \
+            --arg meta "$meta" \
+            --arg notes "$notes" \
+            '{
+              msg_type: "interactive",
+              card: {
+                schema: "2.0",
+                config: {update_multi: true},
+                header: {title: {tag: "plain_text", content: $title}, template: "green"},
+                body: {
+                  elements: [
+                    {tag: "markdown", content: $meta},
+                    {tag: "hr"},
+                    {tag: "markdown", content: $notes}
+                  ]
+                }
+              }
+            }')"
+          curl -sS --fail-with-body --retry 3 --retry-delay 2 \
+            -H 'Content-Type: application/json' \
+            -d "$payload" \
+            "$FEISHU_WEBHOOK_URL"
