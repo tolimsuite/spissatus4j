@@ -18,7 +18,7 @@
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-orange.svg">
   <img alt="Gradle 9.9" src="https://img.shields.io/badge/Gradle-9.9-02303A.svg">
   <img alt="Bouncy Castle 1.86" src="https://img.shields.io/badge/Bouncy_Castle-1.86-7A3E00.svg">
-  <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-success.svg">
+  <img alt="Version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-success.svg">
 </p>
 
 <p align="center">
@@ -107,14 +107,14 @@ core 只依赖 contract；具体 Provider 通过 `SpissatusModule` / `AlgorithmP
 
 ```groovy
 dependencies {
-    implementation 'cn.tolim.spissatus4j:spissatus4j-contract:0.1.0'
-    implementation 'cn.tolim.spissatus4j:spissatus4j-core:0.1.0'
-    implementation 'cn.tolim.spissatus4j:spissatus4j-crypto:0.1.0'
-    implementation 'cn.tolim.spissatus4j:spissatus4j-key:0.1.0'
-    implementation 'cn.tolim.spissatus4j:spissatus4j-envelope:0.1.0'
-    implementation 'cn.tolim.spissatus4j:spissatus4j-policy:0.1.0'
-    implementation 'cn.tolim.spissatus4j:spissatus4j-bouncycastle:0.1.0'
-    implementation 'cn.tolim.spissatus4j:spissatus4j-gm:0.1.0'
+    implementation 'cn.tolim.spissatus4j:spissatus4j-contract:0.1.1'
+    implementation 'cn.tolim.spissatus4j:spissatus4j-core:0.1.1'
+    implementation 'cn.tolim.spissatus4j:spissatus4j-crypto:0.1.1'
+    implementation 'cn.tolim.spissatus4j:spissatus4j-key:0.1.1'
+    implementation 'cn.tolim.spissatus4j:spissatus4j-envelope:0.1.1'
+    implementation 'cn.tolim.spissatus4j:spissatus4j-policy:0.1.1'
+    implementation 'cn.tolim.spissatus4j:spissatus4j-bouncycastle:0.1.1'
+    implementation 'cn.tolim.spissatus4j:spissatus4j-gm:0.1.1'
 }
 ```
 
@@ -122,7 +122,7 @@ dependencies {
 
 ```groovy
 // Spring Boot 4 自动配置 + CLI
-implementation 'cn.tolim.spissatus4j:spissatus4j-spring-boot-starter:0.1.0'
+implementation 'cn.tolim.spissatus4j:spissatus4j-spring-boot-starter:0.1.1'
 ```
 
 ## 快速开始

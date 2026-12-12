@@ -63,10 +63,11 @@ docs: publish readme and apache license
 发布版本号统一维护在 `settings.gradle`：
 
 ```groovy
-gradle.ext.spissatusVersion = '0.1.0'
+gradle.ext.spissatusVersion = '0.1.1'
 ```
 
-要发布新版本，修改该值，同时更新 `CHANGELOG.md` / `CHANGELOG.zh.md`，然后合并到 `main`。`Release`
+要发布新版本，修改该值，同时更新 `CHANGELOG.md` / `CHANGELOG.zh.md` 以及
+`README.md` / `README.zh.md` 中的版本徽章和安装示例，然后合并到 `main`。`Release`
 GitHub 工作流会检测 `settings.gradle` 的版本变化，执行构建与测试、签名全部制品、把完整 Maven 仓库
 bundle 上传到 Maven Central，等待 Central 校验完成后再创建 `v<version>` GitHub Release 与 tag。
 如果 tag 已存在，重复运行不会重复发布。

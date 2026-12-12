@@ -65,10 +65,11 @@ for algorithm code. Security fixes must include a regression test that fails on 
 The release version lives in `settings.gradle`:
 
 ```groovy
-gradle.ext.spissatusVersion = '0.1.0'
+gradle.ext.spissatusVersion = '0.1.1'
 ```
 
-To release, update that value, update `CHANGELOG.md`/`CHANGELOG.zh.md`, and merge to `main`. The
+To release, update that value, update `CHANGELOG.md`/`CHANGELOG.zh.md`, refresh the version badge and
+installation snippets in `README.md`/`README.zh.md`, and merge to `main`. The
 `Release` GitHub workflow detects the version change on `settings.gradle`, builds and tests, signs all
 publications, uploads the complete Maven repository bundle to Maven Central, waits for Central validation,
 and only then creates the `v<version>` GitHub release and tag. Re-running the workflow does nothing when the
