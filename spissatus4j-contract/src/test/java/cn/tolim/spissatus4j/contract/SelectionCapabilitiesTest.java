@@ -48,6 +48,12 @@ class SelectionCapabilitiesTest {
         assertTrue(aesCbc.compliant());
         assertEquals(-1, aesCbc.rank());
 
+        AlgorithmCandidate rsa = selection.candidates().stream()
+                .filter(candidate -> candidate.info().id().equals(AlgorithmId.RSA_OAEP))
+                .findFirst().orElseThrow();
+        assertFalse(rsa.installed());
+        assertEquals(-1, rsa.rank(), "asymmetric algorithms are explicit-only");
+
         assertEquals(List.of(SelectionProfile.AUTO_AEAD,
                 SelectionProfile.AUTO_AEAD_THEN_ETM), selection.profiles());
     }

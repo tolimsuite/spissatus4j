@@ -26,6 +26,14 @@ All notable changes to spissatus4j are documented here.
   `--profile`, `--auto-key`, `--allow-deactivated-key` and `--allow-legacy-v1`.
 - ChaCha20-Poly1305 key generation in the default key manager.
 
+### Changed
+
+- Selection hints are computed once per policy engine instead of per operation; the operator
+  `allow-deactivated-encryption` ceiling is parsed once at facade construction; v2 metadata hashing
+  reuses a per-thread SHA-256 digest; clock and opt-in flags are resolved once per selection.
+- `SelectionCapabilities` now lists asymmetric algorithms as explicit-only candidates (rank -1),
+  matching the selector, and the asymmetric key-type mapping uses `AlgorithmId` constants.
+
 ### Security
 
 - V2 envelope metadata tampering is detected before decryption for symmetric AEAD/EtM envelopes;

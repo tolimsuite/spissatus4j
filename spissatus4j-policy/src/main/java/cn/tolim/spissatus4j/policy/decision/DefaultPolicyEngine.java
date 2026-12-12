@@ -51,6 +51,7 @@ public final class DefaultPolicyEngine implements PolicyEngine {
     private final List<PolicyProvider> providers;
     private final String engineId;
     private final Set<String> failedProviderRefreshes = ConcurrentHashMap.newKeySet();
+    private volatile SelectionHints cachedSelectionHints;
 
     /**
      * Creates an engine.
@@ -112,12 +113,26 @@ public final class DefaultPolicyEngine implements PolicyEngine {
      * crash selection. The authoritative evaluation of that rule still
      * fails closed later.</p>
      *
+     * <p>The merged hints are computed once and cached: the local rule list is
+     * immutable and rules are required to be thread-safe. A rule whose hint
+     * answers change after the first call is not reflected here; the
+     * authoritative evaluation still observes it per operation.</p>
+     *
      * @param caller caller context; local hints currently do not depend on it
      * @return available hints identified by {@link #engineId()}; when no
      *         algorithm policy exists the returned hints impose no restrictions
      */
     @Override
     public SelectionHints selectionHints(CallerContext caller) {
+        SelectionHints hints = cachedSelectionHints;
+        if (hints == null) {
+            hints = buildSelectionHints();
+            cachedSelectionHints = hints;
+        }
+        return hints;
+    }
+
+    private SelectionHints buildSelectionHints() {
         SelectionHints merged = null;
         for (PolicyRule rule : rules) {
             if (!(rule instanceof AlgorithmPolicy algorithmPolicy)) {

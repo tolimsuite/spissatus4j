@@ -52,6 +52,15 @@ public final class EnvelopeBinding {
     private static final int MAX_AAD_BYTES = 1_048_576;
     private static final String GENERIC_FAILURE = "Envelope metadata authentication failed";
 
+    /** Reused per thread; header hashes are computed on every bind/verify. */
+    private static final ThreadLocal<MessageDigest> SHA_256 = ThreadLocal.withInitial(() -> {
+        try {
+            return MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new CryptoException(ErrorCode.INTERNAL_ERROR, "SHA-256 is not available", e);
+        }
+    });
+
     private EnvelopeBinding() {
     }
 
@@ -163,11 +172,9 @@ public final class EnvelopeBinding {
     }
 
     private static byte[] sha256(byte[] input) {
-        try {
-            return MessageDigest.getInstance("SHA-256").digest(input);
-        } catch (NoSuchAlgorithmException e) {
-            throw new CryptoException(ErrorCode.INTERNAL_ERROR, "SHA-256 is not available", e);
-        }
+        MessageDigest digest = SHA_256.get();
+        digest.reset();
+        return digest.digest(input);
     }
 
     private static byte[] utf8(String value) {

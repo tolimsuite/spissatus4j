@@ -168,10 +168,11 @@ final class DefaultUnifiedCryptoService {
             throw e;
         }
 
+        boolean bound = EnvelopeMetadataVerifier.isBound(envelope);
         boolean legacy = envelope.version() == 1;
         AAD aad;
         try {
-            if (EnvelopeMetadataVerifier.isBound(envelope)) {
+            if (bound) {
                 EnvelopeMetadataVerifier.verifyBound(envelope);
                 aad = EnvelopeMetadataVerifier.effectiveAad(envelope);
                 checkFreshness(envelope, request.maxAge());
@@ -222,8 +223,7 @@ final class DefaultUnifiedCryptoService {
         } catch (CryptoException e) {
             throw secureDecryptFailure(e);
         }
-        if (EnvelopeMetadataVerifier.isBound(envelope)
-                && envelope.algorithm().family() == AlgorithmFamily.ASYMMETRIC) {
+        if (bound && envelope.algorithm().family() == AlgorithmFamily.ASYMMETRIC) {
             try {
                 plaintext = EnvelopeMetadataVerifier.verifyAsymmetricPlaintext(envelope, plaintext);
             } catch (EnvelopeException e) {

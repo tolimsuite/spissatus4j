@@ -87,9 +87,12 @@ public final class DefaultCryptoService implements CryptoService {
     private static final int MAX_RANDOM_BYTES = 1024 * 1024;
 
     private final FacadeContext context;
+    private final boolean operatorAllowsDeactivatedEncryption;
 
     public DefaultCryptoService(FacadeContext context) {
         this.context = Objects.requireNonNull(context, "context");
+        this.operatorAllowsDeactivatedEncryption =
+                readOperatorDeactivatedCeiling(context.settings());
     }
 
     /**
@@ -247,11 +250,23 @@ public final class DefaultCryptoService implements CryptoService {
      * encryption entry points; the request flag alone never authorizes it.
      */
     private boolean allowDeactivatedEncryption(EncryptRequest request) {
-        if (!request.allowDeactivatedKey()) {
+        return request.allowDeactivatedKey() && operatorAllowsDeactivatedEncryption;
+    }
+
+    private static boolean readOperatorDeactivatedCeiling(Map<String, String> settings) {
+        String value = settings.get(SelectionSettings.ALLOW_DEACTIVATED_ENCRYPTION);
+        if (value == null || value.isBlank()) {
             return false;
         }
-        return Boolean.parseBoolean(context.settings()
-                .getOrDefault(SelectionSettings.ALLOW_DEACTIVATED_ENCRYPTION, "false"));
+        String trimmed = value.trim();
+        if ("true".equalsIgnoreCase(trimmed)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(trimmed)) {
+            return false;
+        }
+        throw new ConfigurationException(ErrorCode.CONFIGURATION_INVALID,
+                SelectionSettings.ALLOW_DEACTIVATED_ENCRYPTION + " must be true or false");
     }
 
     private void auditDeactivatedUse(EncryptRequest request, KeyDescriptor key) {

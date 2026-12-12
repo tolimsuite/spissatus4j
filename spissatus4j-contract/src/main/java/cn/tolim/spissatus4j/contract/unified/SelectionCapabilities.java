@@ -60,8 +60,10 @@ public record SelectionCapabilities(
     }
 
     private static boolean isEncryptionFamily(AlgorithmFamily family) {
-        // Unified v2 envelopes authenticate metadata through AEAD/EtM AAD only;
-        // asymmetric algorithms are not unified-entry capabilities.
-        return family == AlgorithmFamily.AEAD || family == AlgorithmFamily.SYMMETRIC;
+        // Automatic profiles never select asymmetric algorithms; explicit
+        // selection can, and v2 binds their metadata via a ciphertext prefix.
+        // They appear with rank -1 so the view matches selector behaviour.
+        return family == AlgorithmFamily.AEAD || family == AlgorithmFamily.SYMMETRIC
+                || family == AlgorithmFamily.ASYMMETRIC;
     }
 }

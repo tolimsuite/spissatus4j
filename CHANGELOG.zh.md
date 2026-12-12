@@ -22,6 +22,13 @@ spissatus4j 的重要变更记录在此。
   与 `--allow-legacy-v1`。
 - 默认密钥管理器支持 ChaCha20-Poly1305 密钥生成。
 
+### 变更
+
+- 选择 hints 改为每个策略引擎只计算一次；`allow-deactivated-encryption` 上限在门面构建时解析；
+  v2 元数据哈希复用线程本地 SHA-256 摘要；时钟与开关标志每轮选择只解析一次。
+- `SelectionCapabilities` 现在列出非对称算法（仅显式选择，rank -1），与选择器行为一致；
+  非对称密钥类型匹配改用 `AlgorithmId` 常量。
+
 ### 安全
 
 - 对称 AEAD/EtM 的 v2 信封元数据被篡改时在解密前发现；非对称信封在解密后、返回明文前发现。

@@ -23,6 +23,7 @@ import cn.tolim.spissatus4j.contract.unified.SelectionProfile;
 import cn.tolim.spissatus4j.contract.unified.SelectionRejection;
 import cn.tolim.spissatus4j.contract.unified.SelectionReport;
 import cn.tolim.spissatus4j.contract.unified.UnifiedEncryptRequest;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -78,8 +79,10 @@ final class AlgorithmSelector {
         boolean explicit = request.algorithm() != null || request.suite() != null;
         boolean elevated = explicit || !request.candidates().isEmpty();
         String profileId = profileId(request, profile);
+        Instant now = context.clock().instant();
+        boolean deactivatedAllowed = settings.allowDeactivatedEncryption(request);
         List<AlgorithmId> algorithms = algorithms(request, profile);
-        List<KeyCandidate> keys = keys(request);
+        List<KeyCandidate> keys = keys(request, deactivatedAllowed);
 
         List<CandidateDecision> decisions = new ArrayList<>();
         SelectionHints hints = hints(request.caller());
@@ -99,7 +102,7 @@ final class AlgorithmSelector {
                     continue;
                 }
                 SelectionRejection keyRejection = keyRejection(
-                        key.key(), algorithm, info, request, hints);
+                        key.key(), algorithm, info, request, hints, deactivatedAllowed, now);
                 if (keyRejection != null) {
                     add(decisions, key.keyId(), algorithm, false, keyRejection);
                     continue;
@@ -142,10 +145,9 @@ final class AlgorithmSelector {
         return profile.name();
     }
 
-    private List<KeyCandidate> keys(UnifiedEncryptRequest request) {
+    private List<KeyCandidate> keys(UnifiedEncryptRequest request, boolean deactivatedAllowed) {
         CallerContext caller = request.caller();
-        KeyUseOptions useOptions = KeyUseOptions.forEncryption(
-                settings.allowDeactivatedEncryption(request));
+        KeyUseOptions useOptions = KeyUseOptions.forEncryption(deactivatedAllowed);
         if (request.autoKeySelection()) {
             return autoKeys(caller);
         }
@@ -315,9 +317,9 @@ final class AlgorithmSelector {
 
     private SelectionRejection keyRejection(KeySelectionCandidate key, AlgorithmId algorithm,
                                             AlgorithmInfo info, UnifiedEncryptRequest request,
-                                            SelectionHints hints) {
+                                            SelectionHints hints, boolean deactivatedAllowed,
+                                            Instant now) {
         Objects.requireNonNull(key, "key");
-        boolean deactivatedAllowed = settings.allowDeactivatedEncryption(request);
         if (key.state() != KeyState.ACTIVE
                 && !(deactivatedAllowed && key.state() == KeyState.DEACTIVATED)) {
             return SelectionRejection.KEY_NOT_ACTIVE;
@@ -325,7 +327,7 @@ final class AlgorithmSelector {
         if (!key.supportsUsage(KeyUsage.ENCRYPT)) {
             return SelectionRejection.KEY_USAGE;
         }
-        if (key.expired(context.clock().instant())) {
+        if (key.expired(now)) {
             return SelectionRejection.KEY_EXPIRED;
         }
         if (!key.algorithm().isKnown()
@@ -387,15 +389,25 @@ final class AlgorithmSelector {
                         || algorithm.equals(AlgorithmId.CHACHA20_POLY1305);
                 default -> false;
             };
-            case ASYMMETRIC -> switch (algorithm.id()) {
-                case "RSA-OAEP", "RSA-PKCS1-V1.5" -> type == KeyType.RSA;
-                case "ECIES" -> type == KeyType.EC;
-                case "SM2" -> type == KeyType.SM2;
-                case "ML-KEM-768" -> type == KeyType.KEM || type == KeyType.RAW;
-                default -> false;
-            };
+            case ASYMMETRIC -> asymmetricKeyTypeCompatible(type, algorithm);
             default -> false;
         };
+    }
+
+    private static boolean asymmetricKeyTypeCompatible(KeyType type, AlgorithmId algorithm) {
+        if (algorithm.equals(AlgorithmId.RSA_OAEP) || algorithm.equals(AlgorithmId.RSA_PKCS1)) {
+            return type == KeyType.RSA;
+        }
+        if (algorithm.equals(AlgorithmId.ECIES)) {
+            return type == KeyType.EC;
+        }
+        if (algorithm.equals(AlgorithmId.SM2)) {
+            return type == KeyType.SM2;
+        }
+        if (algorithm.equals(AlgorithmId.ML_KEM_768)) {
+            return type == KeyType.KEM || type == KeyType.RAW;
+        }
+        return false;
     }
 
     private static boolean isSymmetricKeyType(KeyType type) {
