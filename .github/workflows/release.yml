@@ -163,9 +163,18 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="${{ steps.version.outputs.version }}"
+          NOTES="${RUNNER_TEMP}/release-notes.md"
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" {found=1; next}
+            found && /^## \[/ {exit}
+            found {print}
+          ' CHANGELOG.md > "$NOTES"
+          if [ ! -s "$NOTES" ]; then
+            echo "No changelog entry for v$VERSION." > "$NOTES"
+          fi
           gh release create "v$VERSION" \
             --title "v$VERSION" \
-            --notes-file CHANGELOG.md
+            --notes-file "$NOTES"
 
       - name: Publish to GitHub Packages
         if: steps.version.outputs.release == 'true'
