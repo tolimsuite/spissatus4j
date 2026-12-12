@@ -4,6 +4,8 @@ All notable changes to spissatus4j are documented here.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-12
+
 ### Added
 
 - Unified `Spissatus.encrypt(UnifiedEncryptRequest)` / `decrypt(UnifiedDecryptRequest)` entry point:

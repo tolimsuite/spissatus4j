@@ -4,6 +4,8 @@ spissatus4j 的重要变更记录在此。
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-12
+
 ### 新增
 
 - 统一 `Spissatus.encrypt(UnifiedEncryptRequest)` / `decrypt(UnifiedDecryptRequest)` 入口：

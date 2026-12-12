@@ -13,7 +13,7 @@ dependencyResolutionManagement {
 }
 
 // Release version: change this value and merge to main; the Release workflow publishes it.
-gradle.ext.spissatusVersion = '0.1.0'
+gradle.ext.spissatusVersion = '0.1.1'
 
 rootProject.name = 'spissatus4j'
 
